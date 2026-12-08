@@ -3,17 +3,15 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   Bot,
   Calendar,
-  CheckCircle2,
-  ClipboardCheck,
-  Clock,
+  Check,
   History,
   Loader2,
   MessageSquareText,
   Search,
   Send,
-  Sparkles,
   Users,
   Wand2,
 } from "lucide-react";
@@ -57,7 +55,7 @@ const SUGGESTED_HR_QUESTIONS = [
   "Compare average scores across departments this month",
 ];
 
-function ScoreSelector({
+function ScoreRow({
   label,
   value,
   onChange,
@@ -66,15 +64,23 @@ function ScoreSelector({
   value: number;
   onChange: (val: number) => void;
 }) {
+  const activeTone =
+    value >= 4
+      ? "bg-teal-800 text-white border-teal-800"
+      : value === 3
+      ? "bg-stone-900 text-white border-stone-900"
+      : "bg-rose-700 text-white border-rose-700";
+
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-800">{label}</span>
-        <span className="text-xs font-medium text-indigo-700">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-stone-200/80 bg-stone-50/50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div className="text-xs font-semibold text-stone-900">{label}</div>
+        <div className="text-[11px] text-stone-500">
           {value}/5 · {SCORE_LABELS[value]}
-        </span>
+        </div>
       </div>
-      <div className="grid grid-cols-5 gap-1.5">
+
+      <div className="grid grid-cols-5 gap-1.5 sm:w-56">
         {[1, 2, 3, 4, 5].map((num) => {
           const active = value === num;
           return (
@@ -82,10 +88,10 @@ function ScoreSelector({
               key={num}
               type="button"
               onClick={() => onChange(num)}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg border py-1.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
                 active
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                  ? activeTone
+                  : "border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-100"
               }`}
             >
               {num}
@@ -142,6 +148,7 @@ export function ManagerDashboard({
   const [selectedEmployeeId, setSelectedEmployeeId] =
     useState<string>(initialEmployeeId);
   const [detailTab, setDetailTab] = useState<DetailTab>("review");
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
   // Review form state
   const [outputQuality, setOutputQuality] = useState(
@@ -200,8 +207,8 @@ export function ManagerDashboard({
   );
 
   const kpis = useMemo(() => {
-    const reviewedCount = employees.filter(
-      (e) => Boolean(monthReviewsByEmployee[e.id])
+    const reviewedCount = employees.filter((e) =>
+      Boolean(monthReviewsByEmployee[e.id])
     ).length;
     const pendingCount = employees.length - reviewedCount;
     const activeReviews = Object.values(monthReviewsByEmployee);
@@ -225,6 +232,9 @@ export function ManagerDashboard({
       pendingCount,
       avgScore,
       supportCount,
+      completionPct: Math.round(
+        (reviewedCount / Math.max(1, employees.length)) * 100
+      ),
     };
   }, [employees, monthReviewsByEmployee, latestReviewByEmployee]);
 
@@ -247,7 +257,10 @@ export function ManagerDashboard({
 
       if (rosterFilter === "pending" && monthRev) return false;
       if (rosterFilter === "reviewed" && !monthRev) return false;
-      if (rosterFilter === "support" && (!latestRev || latestRev.overall_score >= 3.0)) {
+      if (
+        rosterFilter === "support" &&
+        (!latestRev || latestRev.overall_score >= 3.0)
+      ) {
         return false;
       }
       return true;
@@ -290,6 +303,7 @@ export function ManagerDashboard({
   function handleSelectEmployee(employeeId: string) {
     setSelectedEmployeeId(employeeId);
     syncFormForSelection(employeeId, activeMonth);
+    setMobileDetailOpen(true);
   }
 
   function handleSelectMonth(month: string) {
@@ -424,37 +438,38 @@ export function ManagerDashboard({
     syncFormForSelection(employeeId, activeMonth);
     setDetailTab(tab);
     setWorkspaceTab("roster");
+    setMobileDetailOpen(true);
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header & Month Picker + Workspace Switcher */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-7xl space-y-5">
+      {/* Header & Controls */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Manager Check-In Workspace
+          <h1 className="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">
+            Team Check-Ins
           </h1>
-          <p className="text-sm text-slate-500">
-            Score monthly performance across your 20-person team and surface
-            coaching insights.
+          <p className="mt-0.5 text-xs text-stone-500 sm:text-sm">
+            Monthly ratings, written coaching, and AI cycle insights for{" "}
+            {formatMonthLabel(activeMonth)}.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-            <Calendar className="h-4 w-4 text-indigo-600" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-2xs">
+            <Calendar className="h-3.5 w-3.5 text-stone-500" />
             <label
               htmlFor="month-select"
-              className="text-xs font-medium text-slate-500"
+              className="text-xs font-medium text-stone-500"
             >
-              Cycle:
+              Cycle
             </label>
             <select
               id="month-select"
               name="month-select"
               value={activeMonth}
               onChange={(e) => handleSelectMonth(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-slate-900 outline-none"
+              className="bg-transparent text-xs font-semibold text-stone-900 outline-none"
             >
               {availableMonths.map((m) => (
                 <option key={m} value={m}>
@@ -464,26 +479,26 @@ export function ManagerDashboard({
             </select>
           </div>
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+          <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1 shadow-2xs">
             <button
               type="button"
               onClick={() => setWorkspaceTab("roster")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 workspaceTab === "roster"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#141413] text-white"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
               <Users className="h-3.5 w-3.5" />
-              Team Reviews ({kpis.total})
+              Roster ({kpis.total})
             </button>
             <button
               type="button"
               onClick={() => setWorkspaceTab("hr-ai")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 workspaceTab === "hr-ai"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#141413] text-white"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
               <Bot className="h-3.5 w-3.5" />
@@ -493,28 +508,36 @@ export function ManagerDashboard({
         </div>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      {/* Unified Editorial Metrics Bar */}
+      <section className="grid grid-cols-2 divide-y divide-stone-200/80 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xs sm:divide-y-0 sm:divide-x lg:grid-cols-4">
         <button
           type="button"
           onClick={() => {
             setWorkspaceTab("roster");
             setRosterFilter("reviewed");
+            setMobileDetailOpen(false);
           }}
-          className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-indigo-300"
+          className="flex flex-col justify-between p-4 text-left transition hover:bg-stone-50/80 sm:px-5"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Reviewed ({formatMonthLabel(activeMonth)})</span>
-            <ClipboardCheck className="h-4 w-4 text-emerald-600" />
+          <span className="text-[11px] font-medium uppercase tracking-wider text-stone-400">
+            Reviewed
+          </span>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="text-xl font-semibold tabular-nums text-stone-900 sm:text-2xl">
+              {kpis.reviewedCount}
+              <span className="text-sm font-normal text-stone-400">
+                /{kpis.total}
+              </span>
+            </span>
+            <span className="text-xs font-semibold tabular-nums text-teal-700">
+              {kpis.completionPct}%
+            </span>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900">
-              {kpis.reviewedCount}/{kpis.total}
-            </span>
-            <span className="text-xs font-medium text-emerald-700">
-              {Math.round((kpis.reviewedCount / Math.max(1, kpis.total)) * 100)}
-              %
-            </span>
+          <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-stone-100">
+            <div
+              className="h-full rounded-full bg-teal-700 transition-all"
+              style={{ width: `${kpis.completionPct}%` }}
+            />
           </div>
         </button>
 
@@ -523,32 +546,39 @@ export function ManagerDashboard({
           onClick={() => {
             setWorkspaceTab("roster");
             setRosterFilter("pending");
+            setMobileDetailOpen(false);
           }}
-          className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-amber-300"
+          className="flex flex-col justify-between border-l border-stone-200/80 p-4 text-left transition hover:bg-stone-50/80 sm:border-l-0 sm:px-5"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Pending This Month</span>
-            <Clock className="h-4 w-4 text-amber-600" />
-          </div>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-stone-400">
+            Pending Review
+          </span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900">
+            <span className="text-xl font-semibold tabular-nums text-stone-900 sm:text-2xl">
               {kpis.pendingCount}
             </span>
-            <span className="text-xs text-slate-500">employees left</span>
+            <span className="text-xs text-amber-700">
+              for {formatMonthLabel(activeMonth)}
+            </span>
           </div>
+          <span className="mt-2 text-[11px] text-stone-400">
+            Click to filter queue
+          </span>
         </button>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Team Monthly Average</span>
-            <Sparkles className="h-4 w-4 text-indigo-600" />
-          </div>
+        <div className="flex flex-col justify-between p-4 sm:px-5">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-stone-400">
+            Team Average
+          </span>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-slate-900">
+            <span className="text-xl font-semibold tabular-nums text-stone-900 sm:text-2xl">
               {kpis.avgScore > 0 ? kpis.avgScore.toFixed(2) : "—"}
             </span>
-            <span className="text-xs text-slate-400">/ 5.0</span>
+            <span className="text-xs text-stone-400">/ 5.0</span>
           </div>
+          <span className="mt-2 text-[11px] text-stone-400">
+            Across 3 dimensions
+          </span>
         </div>
 
         <button
@@ -556,35 +586,38 @@ export function ManagerDashboard({
           onClick={() => {
             setWorkspaceTab("roster");
             setRosterFilter("support");
+            setMobileDetailOpen(false);
           }}
-          className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-rose-300"
+          className="flex flex-col justify-between border-l border-stone-200/80 p-4 text-left transition hover:bg-stone-50/80 sm:border-l-0 sm:px-5"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Needs Support (&lt; 3.0)</span>
-            <AlertTriangle className="h-4 w-4 text-rose-600" />
-          </div>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-stone-400">
+            Needs Support
+          </span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900">
+            <span className="text-xl font-semibold tabular-nums text-stone-900 sm:text-2xl">
               {kpis.supportCount}
             </span>
-            <span className="text-xs text-rose-600">priority coaching</span>
+            <span className="text-xs text-rose-700">below 3.0</span>
           </div>
+          <span className="mt-2 text-[11px] text-stone-400">
+            Priority coaching
+          </span>
         </button>
-      </div>
+      </section>
 
       {workspaceTab === "hr-ai" ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#141413] text-white">
               <Bot className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Ask HR &amp; Team Performance Assistant
+              <h2 className="text-base font-semibold text-stone-900">
+                HR &amp; People Analytics Assistant
               </h2>
-              <p className="text-xs text-slate-500">
-                Ask plain-English questions across all 20 employees and their
-                monthly check-in history for {formatMonthLabel(activeMonth)}.
+              <p className="text-xs text-stone-500">
+                Query all 20 employees and their review records for{" "}
+                {formatMonthLabel(activeMonth)} in plain English.
               </p>
             </div>
           </div>
@@ -602,13 +635,13 @@ export function ManagerDashboard({
               type="text"
               value={hrQuestion}
               onChange={(e) => setHrQuestion(e.target.value)}
-              placeholder='e.g. "Who hasn’t been reviewed this month?" or "Who needs coaching on attendance?"'
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              placeholder='e.g. "Who hasn’t been reviewed this month?"'
+              className="flex-1 rounded-xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-teal-700 focus:bg-white focus:ring-2 focus:ring-teal-700/10"
             />
             <button
               type="submit"
               disabled={hrLoading || !hrQuestion.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#141413] px-5 py-3 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {hrLoading ? (
                 <>
@@ -630,7 +663,7 @@ export function ManagerDashboard({
                 key={q}
                 type="button"
                 onClick={() => void runHrQuery(q)}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:bg-stone-100"
               >
                 {q}
               </button>
@@ -644,28 +677,28 @@ export function ManagerDashboard({
           )}
 
           {hrResult && (
-            <div className="mt-6 space-y-5 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
-                  Answer
+            <div className="mt-6 space-y-5 rounded-2xl border border-stone-200 border-l-4 border-l-teal-700 bg-stone-50/60 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-800">
+                  Response
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-stone-400">
                   {hrResult.notice
                     ? hrResult.notice
                     : hrResult.source === "gemini"
                     ? "Grounded via Gemini AI"
-                    : "Preview Heuristic (add GEMINI_API_KEY for live Gemini)"}
+                    : "Local Heuristic"}
                 </span>
               </div>
 
-              <p className="text-sm leading-relaxed text-slate-800">
+              <p className="text-sm leading-relaxed text-stone-800">
                 {hrResult.answer}
               </p>
 
               {hrResult.matched_employees.length > 0 && (
                 <div>
-                  <div className="mb-2.5 text-xs font-semibold text-slate-700">
-                    Referenced Team Members (click to open profile)
+                  <div className="mb-2.5 text-xs font-semibold text-stone-700">
+                    Matched Team Members
                   </div>
                   <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {hrResult.matched_employees.map((item) => (
@@ -673,17 +706,17 @@ export function ManagerDashboard({
                         key={item.id}
                         type="button"
                         onClick={() => jumpToEmployee(item.id, "review")}
-                        className="rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-indigo-300 hover:shadow-sm"
+                        className="rounded-xl border border-stone-200 bg-white p-3.5 text-left transition hover:border-teal-700 hover:shadow-2xs"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-900">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-semibold text-stone-900">
                             {item.name}
                           </span>
-                          <span className="text-[11px] text-indigo-600">
+                          <span className="shrink-0 text-[11px] font-medium text-teal-800">
                             {item.department}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-stone-500">
                           {item.detail}
                         </p>
                       </button>
@@ -693,8 +726,8 @@ export function ManagerDashboard({
               )}
 
               {hrResult.follow_up_suggestions.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-indigo-100 pt-3">
-                  <span className="text-[11px] font-medium text-slate-500">
+                <div className="flex flex-wrap items-center gap-2 border-t border-stone-200/80 pt-3">
+                  <span className="text-[11px] font-medium text-stone-500">
                     Follow-up:
                   </span>
                   {hrResult.follow_up_suggestions.map((s, idx) => (
@@ -702,7 +735,7 @@ export function ManagerDashboard({
                       key={idx}
                       type="button"
                       onClick={() => void runHrQuery(s)}
-                      className="rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 shadow-xs ring-1 ring-indigo-100 hover:bg-indigo-50"
+                      className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:border-stone-400 hover:bg-stone-50"
                     >
                       {s}
                     </button>
@@ -711,22 +744,26 @@ export function ManagerDashboard({
               )}
             </div>
           )}
-        </div>
+        </section>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left Column: 20-Employee Roster */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
-            <div className="space-y-3">
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Master Column: 20-Employee Roster (hidden on mobile when detail drawer open) */}
+          <aside
+            className={`rounded-2xl border border-stone-200/90 bg-white shadow-2xs lg:col-span-5 lg:block ${
+              mobileDetailOpen ? "hidden" : "block"
+            }`}
+          >
+            <div className="space-y-3 border-b border-stone-200/80 p-4">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                 <input
                   id="roster-search"
                   name="roster-search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter 20 employees..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-400 focus:bg-white"
+                  placeholder="Search 20 employees..."
+                  className="w-full rounded-xl border border-stone-200 bg-stone-50/70 py-2 pl-9 pr-3 text-xs text-stone-900 outline-none placeholder:text-stone-400 focus:border-teal-700 focus:bg-white"
                 />
               </div>
 
@@ -746,8 +783,8 @@ export function ManagerDashboard({
                       onClick={() => setRosterFilter(f.id)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                         rosterFilter === f.id
-                          ? "bg-slate-900 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          ? "bg-[#141413] text-white"
+                          : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
                       }`}
                     >
                       {f.label}
@@ -761,7 +798,7 @@ export function ManagerDashboard({
                   aria-label="Filter by department"
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 outline-none"
+                  className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-700 outline-none"
                 >
                   <option value="all">All Depts</option>
                   {departments.map((d) => (
@@ -773,7 +810,7 @@ export function ManagerDashboard({
               </div>
             </div>
 
-            <div className="mt-3 max-h-[640px] space-y-2 overflow-y-auto pr-1">
+            <div className="thin-scrollbar max-h-[600px] divide-y divide-stone-100 overflow-y-auto lg:max-h-[640px]">
               {filteredEmployees.map((emp) => {
                 const activeRev = monthReviewsByEmployee[emp.id];
                 const latestRev = activeRev ?? latestReviewByEmployee[emp.id];
@@ -784,49 +821,49 @@ export function ManagerDashboard({
                     key={emp.id}
                     type="button"
                     onClick={() => handleSelectEmployee(emp.id)}
-                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${
+                    className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition ${
                       isSelected
-                        ? "border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-500"
-                        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        ? "bg-stone-100/90 lg:border-l-[3px] lg:border-l-teal-800"
+                        : "bg-white hover:bg-stone-50"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                           isSelected
-                            ? "bg-indigo-600 text-white"
-                            : "bg-slate-800 text-white"
+                            ? "bg-teal-900 text-white"
+                            : "bg-stone-800 text-white"
                         }`}
                       >
                         {emp.avatar_initials}
                       </span>
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-slate-900">
+                        <div className="truncate text-sm font-semibold text-stone-900">
                           {emp.name}
                         </div>
-                        <div className="truncate text-xs text-slate-500">
+                        <div className="truncate text-xs text-stone-500">
                           {emp.title} · {emp.department}
                         </div>
                       </div>
                     </div>
 
-                    <div className="ml-2 shrink-0 text-right">
+                    <div className="shrink-0 text-right">
                       {activeRev ? (
                         <span
-                          className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                             getScoreTier(activeRev.overall_score).badgeClass
                           }`}
                         >
                           {activeRev.overall_score.toFixed(1)}/5
                         </span>
                       ) : (
-                        <span className="inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                        <span className="inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
                           Pending
                         </span>
                       )}
                       {latestRev && !activeRev && (
-                        <div className="mt-0.5 text-[10px] text-slate-400">
-                          Last: {latestRev.overall_score.toFixed(1)}
+                        <div className="mt-0.5 text-[10px] tabular-nums text-stone-400">
+                          Prev {latestRev.overall_score.toFixed(1)}
                         </div>
                       )}
                     </div>
@@ -835,56 +872,76 @@ export function ManagerDashboard({
               })}
 
               {filteredEmployees.length === 0 && (
-                <p className="py-8 text-center text-xs text-slate-500">
+                <p className="px-4 py-10 text-center text-xs text-stone-500">
                   No team members match the current filters.
                 </p>
               )}
             </div>
-          </div>
+          </aside>
 
-          {/* Right Column: Review Form + Employee Timeline */}
-          <div className="lg:col-span-7">
+          {/* Detail Column: Check-In Studio & History */}
+          <section
+            className={`lg:col-span-7 lg:block ${
+              mobileDetailOpen ? "block" : "hidden"
+            }`}
+          >
             {selectedEmployee && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+              <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6">
+                {/* Mobile Back Bar */}
+                <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3 lg:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setMobileDetailOpen(false)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 hover:text-stone-900"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    All Team Members ({filteredEmployees.length})
+                  </button>
+                  <span className="text-[11px] text-stone-400">
+                    {formatMonthLabel(activeMonth)}
+                  </span>
+                </div>
+
+                {/* Employee Studio Header */}
+                <div className="mb-5 flex flex-col gap-4 border-b border-stone-200/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-900 text-sm font-semibold text-white">
                       {selectedEmployee.avatar_initials}
                     </div>
                     <div>
-                      <h2 className="text-base font-bold text-slate-900">
+                      <h2 className="text-base font-semibold text-stone-900">
                         {selectedEmployee.name}
                       </h2>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-stone-500">
                         {selectedEmployee.title} · {selectedEmployee.department}
                       </p>
                     </div>
                   </div>
 
-                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <div className="inline-flex self-start rounded-xl border border-stone-200 bg-stone-50 p-1">
                     <button
                       type="button"
                       onClick={() => setDetailTab("review")}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                         detailTab === "review"
-                          ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500 hover:text-slate-900"
+                          ? "bg-white text-stone-900 shadow-2xs"
+                          : "text-stone-500 hover:text-stone-900"
                       }`}
                     >
                       <MessageSquareText className="h-3.5 w-3.5" />
-                      {formatMonthLabel(activeMonth)} Check-In
+                      {formatMonthLabel(activeMonth)}
                     </button>
                     <button
                       type="button"
                       onClick={() => setDetailTab("timeline")}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                         detailTab === "timeline"
-                          ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500 hover:text-slate-900"
+                          ? "bg-white text-stone-900 shadow-2xs"
+                          : "text-stone-500 hover:text-stone-900"
                       }`}
                     >
                       <History className="h-3.5 w-3.5" />
-                      History &amp; AI Trend
+                      History &amp; Trend
                     </button>
                   </div>
                 </div>
@@ -898,39 +955,41 @@ export function ManagerDashboard({
                   />
                 ) : (
                   <form onSubmit={handleSubmitReview} className="space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-4 py-3">
-                      <div className="text-xs text-slate-600">
-                        Review Cycle:{" "}
-                        <span className="font-semibold text-slate-900">
-                          {formatMonthLabel(activeMonth)}
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 bg-stone-50/70 px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
+                        <span>
+                          Cycle:{" "}
+                          <strong className="text-stone-900">
+                            {formatMonthLabel(activeMonth)}
+                          </strong>
                         </span>
                         {monthReviewsByEmployee[selectedEmployee.id] ? (
-                          <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                            Updating existing check-in
+                          <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-800">
+                            Updating existing review
                           </span>
                         ) : (
-                          <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                            New check-in
+                          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                            New review
                           </span>
                         )}
                       </div>
-                      <div className="text-sm font-bold text-indigo-700">
-                        Overall: {draftOverall.toFixed(2)} / 5
+                      <div className="text-sm font-semibold tabular-nums text-stone-900">
+                        Overall {draftOverall.toFixed(2)} / 5
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <ScoreSelector
+                    <div className="space-y-2.5">
+                      <ScoreRow
                         label="Output Quality"
                         value={outputQuality}
                         onChange={setOutputQuality}
                       />
-                      <ScoreSelector
+                      <ScoreRow
                         label="Attendance"
                         value={attendance}
                         onChange={setAttendance}
                       />
-                      <ScoreSelector
+                      <ScoreRow
                         label="Teamwork"
                         value={teamwork}
                         onChange={setTeamwork}
@@ -938,18 +997,18 @@ export function ManagerDashboard({
                     </div>
 
                     <div>
-                      <div className="mb-1.5 flex items-center justify-between">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <label
                           htmlFor="review-comment"
-                          className="text-xs font-semibold text-slate-800"
+                          className="text-xs font-semibold text-stone-800"
                         >
-                          Written Manager Feedback
+                          Written Feedback
                         </label>
                         <button
                           type="button"
                           onClick={handleAnalyzeFeedback}
                           disabled={analyzing}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition hover:border-stone-900 hover:bg-stone-50 disabled:opacity-50"
                         >
                           {analyzing ? (
                             <>
@@ -958,7 +1017,7 @@ export function ManagerDashboard({
                             </>
                           ) : (
                             <>
-                              <Wand2 className="h-3.5 w-3.5" />
+                              <Wand2 className="h-3.5 w-3.5 text-teal-700" />
                               AI Check &amp; Improve Feedback
                             </>
                           )}
@@ -970,8 +1029,8 @@ export function ManagerDashboard({
                         rows={4}
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
-                        placeholder={`Describe ${selectedEmployee.name}'s key deliverables, reliability, and collaboration in ${formatMonthLabel(activeMonth)}...`}
-                        className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                        placeholder={`Describe ${selectedEmployee.name}'s concrete deliverables, reliability, and collaboration in ${formatMonthLabel(activeMonth)}...`}
+                        className="w-full rounded-xl border border-stone-200 bg-white p-3.5 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
                       />
                     </div>
 
@@ -981,59 +1040,59 @@ export function ManagerDashboard({
                       </div>
                     )}
 
-                    {/* AI Feedback Guardrail Card */}
+                    {/* AI Feedback Guardrail Panel */}
                     {aiAnalysis && (
-                      <div className="space-y-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
+                      <div className="space-y-3.5 rounded-2xl border border-stone-200 border-l-4 border-l-teal-700 bg-stone-50/70 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             {aiAnalysis.consistency_status === "aligned" && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                                <CheckCircle2 className="h-3.5 w-3.5" />
+                              <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800">
+                                <Check className="h-3.5 w-3.5" />
                                 Scores &amp; Comment Aligned
                               </span>
                             )}
                             {aiAnalysis.consistency_status === "warning" && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
                                 <AlertTriangle className="h-3.5 w-3.5" />
                                 Needs Nuance
                               </span>
                             )}
                             {aiAnalysis.consistency_status === "mismatch" && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-800">
                                 <AlertTriangle className="h-3.5 w-3.5" />
                                 Score / Comment Mismatch
                               </span>
                             )}
-                            <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
-                              Specificity: {aiAnalysis.specificity_score}/10
+                            <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-stone-700">
+                              Specificity {aiAnalysis.specificity_score}/10
                             </span>
                           </div>
 
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-stone-400">
                             {aiAnalysis.notice
                               ? aiAnalysis.notice
                               : aiAnalysis.source === "gemini"
                               ? "Gemini AI Coach"
-                              : "Heuristic Preview"}
+                              : "Local Heuristic"}
                           </span>
                         </div>
 
-                        <p className="text-xs leading-relaxed text-slate-700">
+                        <p className="text-xs leading-relaxed text-stone-700">
                           {aiAnalysis.consistency_reason}
                         </p>
 
                         {aiAnalysis.missing_context.length > 0 && (
-                          <div className="text-xs text-slate-600">
-                            <span className="font-semibold text-slate-800">
-                              Ways to make this sharper:{" "}
+                          <div className="text-xs text-stone-600">
+                            <span className="font-semibold text-stone-800">
+                              Add specificity:{" "}
                             </span>
                             {aiAnalysis.missing_context.join(" · ")}
                           </div>
                         )}
 
-                        <div className="rounded-xl border border-indigo-100 bg-white p-3.5">
-                          <div className="mb-1.5 flex items-center justify-between">
-                            <span className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">
+                        <div className="rounded-xl border border-stone-200 bg-white p-3.5">
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-800">
                               Suggested Calibrated Rewrite
                             </span>
                             <button
@@ -1041,21 +1100,20 @@ export function ManagerDashboard({
                               onClick={() =>
                                 setComment(aiAnalysis.suggested_rewrite)
                               }
-                              className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-indigo-700"
+                              className="rounded-lg bg-[#141413] px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-stone-800"
                             >
                               Use Rewrite
                             </button>
                           </div>
-                          <p className="text-xs leading-relaxed text-slate-700">
+                          <p className="text-xs leading-relaxed text-stone-700">
                             {aiAnalysis.suggested_rewrite}
                           </p>
                         </div>
 
                         {aiAnalysis.improvement_actions.length > 0 && (
-                          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                          <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3">
                             <div className="mb-1 text-[11px] font-semibold text-amber-900">
-                              Suggested 30-Day Coaching Actions (Low-Score
-                              Support)
+                              Suggested 30-Day Coaching Actions
                             </div>
                             <ul className="list-disc space-y-1 pl-4 text-xs text-amber-900/90">
                               {aiAnalysis.improvement_actions.map((act, i) => (
@@ -1071,7 +1129,7 @@ export function ManagerDashboard({
                       <div
                         className={`rounded-xl border px-4 py-2.5 text-xs font-medium ${
                           saveBanner.type === "success"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            ? "border-teal-200 bg-teal-50 text-teal-900"
                             : "border-rose-200 bg-rose-50 text-rose-700"
                         }`}
                       >
@@ -1079,11 +1137,11 @@ export function ManagerDashboard({
                       </div>
                     )}
 
-                    <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-3">
+                    <div className="flex items-center justify-end border-t border-stone-100 pt-4">
                       <button
                         type="submit"
                         disabled={saving || comment.trim().length < 5}
-                        className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                       >
                         {saving ? (
                           <>
@@ -1092,7 +1150,7 @@ export function ManagerDashboard({
                           </>
                         ) : (
                           <>
-                            <CheckCircle2 className="h-4 w-4" />
+                            <Check className="h-4 w-4" />
                             Submit Monthly Review
                           </>
                         )}
@@ -1102,7 +1160,7 @@ export function ManagerDashboard({
                 )}
               </div>
             )}
-          </div>
+          </section>
         </div>
       )}
     </div>

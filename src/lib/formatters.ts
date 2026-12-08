@@ -44,27 +44,27 @@ export function getScoreTier(score: number): {
   if (score >= 4.4) {
     return {
       label: "Exceeding",
-      badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      barClass: "bg-emerald-500",
+      badgeClass: "bg-teal-50 text-teal-800 border-teal-200/80",
+      barClass: "bg-teal-700",
     };
   }
   if (score >= 3.5) {
     return {
       label: "Strong",
-      badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
-      barClass: "bg-sky-500",
+      badgeClass: "bg-sky-50 text-sky-800 border-sky-200/80",
+      barClass: "bg-sky-600",
     };
   }
   if (score >= 2.8) {
     return {
       label: "Developing",
-      badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+      badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
       barClass: "bg-amber-500",
     };
   }
   return {
     label: "Needs Support",
-    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
-    barClass: "bg-rose-500",
+    badgeClass: "bg-rose-50 text-rose-800 border-rose-200/80",
+    barClass: "bg-rose-600",
   };
 }

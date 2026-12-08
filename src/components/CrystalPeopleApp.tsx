@@ -102,9 +102,9 @@ export function CrystalPeopleApp() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 text-slate-600">
-        <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
-        <p className="text-sm font-medium">Loading Crystal People (Lite)...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#f6f6f3] text-stone-600">
+        <Loader2 className="h-6 w-6 animate-spin text-teal-800" />
+        <p className="text-sm font-medium">Loading Crystal People...</p>
       </div>
     );
   }
@@ -135,7 +135,7 @@ export function CrystalPeopleApp() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#f6f6f3] text-stone-900">
       <TopBar
         currentUser={currentUser}
         storageMode={storageMode}
