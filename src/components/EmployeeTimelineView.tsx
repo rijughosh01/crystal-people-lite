@@ -7,8 +7,8 @@ import {
   Check,
   Loader2,
   Minus,
-  Sparkles,
 } from "lucide-react";
+import { CrystalAiIcon } from "./TopBar";
 import {
   formatMonthLabel,
   formatTimestamp,
@@ -365,7 +365,7 @@ export function EmployeeTimelineView({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-teal-700" />
+              <CrystalAiIcon className="h-4 w-4 text-teal-700" />
               <h2 className="text-sm font-semibold text-stone-900">
                 3-Month Trend &amp; Coaching Summary
               </h2>
@@ -389,7 +389,7 @@ export function EmployeeTimelineView({
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5" />
+                <CrystalAiIcon className="h-3.5 w-3.5" />
                 {trend ? "Refresh Summary" : "Summarize 3-Month Trend"}
               </>
             )}

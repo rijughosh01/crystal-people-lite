@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  Bot,
   Calendar,
   Check,
   History,
@@ -13,8 +12,8 @@ import {
   Search,
   Send,
   Users,
-  Wand2,
 } from "lucide-react";
+import { CrystalAiBadge, CrystalAiIcon } from "./TopBar";
 import {
   computeOverallScore,
   formatMonthLabel,
@@ -501,7 +500,7 @@ export function ManagerDashboard({
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
-              <Bot className="h-3.5 w-3.5" />
+              <CrystalAiIcon className="h-3.5 w-3.5" />
               Ask HR AI
             </button>
           </div>
@@ -607,10 +606,8 @@ export function ManagerDashboard({
 
       {workspaceTab === "hr-ai" ? (
         <section className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6">
-          <div className="mb-5 flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#141413] text-white">
-              <Bot className="h-5 w-5" />
-            </div>
+          <div className="mb-5 flex items-start gap-3.5">
+            <CrystalAiBadge />
             <div>
               <h2 className="text-base font-semibold text-stone-900">
                 HR &amp; People Analytics Assistant
@@ -1017,7 +1014,7 @@ export function ManagerDashboard({
                             </>
                           ) : (
                             <>
-                              <Wand2 className="h-3.5 w-3.5 text-teal-700" />
+                              <CrystalAiIcon className="h-3.5 w-3.5 text-teal-700" />
                               AI Check &amp; Improve Feedback
                             </>
                           )}

@@ -29,9 +29,72 @@ export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
         />
         <path
           d="M12 2.5V19.5M3.5 8.5H20.5"
-          stroke="currentColor"
+          stroke="#5eead4"
           strokeWidth="1.35"
-          strokeOpacity="0.65"
+          strokeOpacity="0.8"
+        />
+      </svg>
+    </div>
+  );
+}
+
+export function CrystalAiIcon({
+  className = "h-3.5 w-3.5",
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M12 2.5L19.5 8L17 19H7L4.5 8L12 2.5Z"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 7.5L13.15 10.6L16.25 11.75L13.15 12.9L12 16L10.85 12.9L7.75 11.75L10.85 10.6L12 7.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function CrystalAiBadge({
+  className = "h-10 w-10",
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#141413] via-[#152825] to-[#0f4c46] text-white ring-1 ring-teal-900/20 shadow-xs ${className}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className="h-5 w-5"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 2.5L20 8.25L17.25 19.5H6.75L4 8.25L12 2.5Z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+          strokeOpacity="0.9"
+        />
+        <path
+          d="M4.2 8.35H19.8"
+          stroke="#5eead4"
+          strokeWidth="1.1"
+          strokeOpacity="0.45"
+        />
+        <path
+          d="M12 7.4L13.25 10.75L16.6 12L13.25 13.25L12 16.6L10.75 13.25L7.4 12L10.75 10.75L12 7.4Z"
+          fill="#5eead4"
         />
       </svg>
     </div>
