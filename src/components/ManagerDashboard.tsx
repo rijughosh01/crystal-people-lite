@@ -749,7 +749,7 @@ export function ManagerDashboard({
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Master Column: 20-Employee Roster (hidden on mobile when detail drawer open) */}
           <aside
-            className={`rounded-2xl border border-stone-200/90 bg-white shadow-2xs lg:col-span-5 lg:block ${
+            className={`min-w-0 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xs lg:col-span-5 lg:block ${
               mobileDetailOpen ? "hidden" : "block"
             }`}
           >
@@ -881,7 +881,7 @@ export function ManagerDashboard({
 
           {/* Detail Column: Check-In Studio & History */}
           <section
-            className={`lg:col-span-7 lg:block ${
+            className={`min-w-0 lg:col-span-7 lg:block ${
               mobileDetailOpen ? "block" : "hidden"
             }`}
           >
