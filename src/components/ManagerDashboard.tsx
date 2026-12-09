@@ -314,6 +314,21 @@ export function ManagerDashboard({
 
   const draftOverall = computeOverallScore(outputQuality, attendance, teamwork);
 
+  const nextPendingEmployee = useMemo(
+    () =>
+      employees.find(
+        (e) =>
+          e.id !== selectedEmployee?.id && !monthReviewsByEmployee[e.id]
+      ) ?? null,
+    [employees, selectedEmployee?.id, monthReviewsByEmployee]
+  );
+
+  const hasLowScore =
+    outputQuality <= 2 ||
+    attendance <= 2 ||
+    teamwork <= 2 ||
+    draftOverall < 3.0;
+
   async function handleAnalyzeFeedback() {
     if (!selectedEmployee) return;
     if (comment.trim().length < 3) {
@@ -993,6 +1008,18 @@ export function ManagerDashboard({
                       />
                     </div>
 
+                    {hasLowScore && !aiAnalysis && (
+                      <div className="flex items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 text-xs text-amber-900">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                        <span>
+                          Low score selected — use{" "}
+                          <strong>AI Check &amp; Improve Feedback</strong> below
+                          to verify comment tone and generate 30-day coaching
+                          actions.
+                        </span>
+                      </div>
+                    )}
+
                     <div>
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <label
@@ -1124,13 +1151,24 @@ export function ManagerDashboard({
 
                     {saveBanner && (
                       <div
-                        className={`rounded-xl border px-4 py-2.5 text-xs font-medium ${
+                        className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium ${
                           saveBanner.type === "success"
                             ? "border-teal-200 bg-teal-50 text-teal-900"
                             : "border-rose-200 bg-rose-50 text-rose-700"
                         }`}
                       >
-                        {saveBanner.text}
+                        <span>{saveBanner.text}</span>
+                        {saveBanner.type === "success" && nextPendingEmployee && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSelectEmployee(nextPendingEmployee.id)
+                            }
+                            className="rounded-lg bg-teal-900 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-teal-800"
+                          >
+                            Next Pending: {nextPendingEmployee.name} →
+                          </button>
+                        )}
                       </div>
                     )}
 

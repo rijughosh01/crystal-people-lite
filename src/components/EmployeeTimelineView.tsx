@@ -31,6 +31,7 @@ function ScoreTrendChart({ reviews }: { reviews: Review[] }) {
       ),
     [reviews]
   );
+  const [hoveredMonth, setHoveredMonth] = useState<string | null>(null);
 
   if (ordered.length === 0) {
     return (
@@ -39,6 +40,10 @@ function ScoreTrendChart({ reviews }: { reviews: Review[] }) {
       </div>
     );
   }
+
+  const activePoint =
+    ordered.find((r) => r.review_month === hoveredMonth) ??
+    ordered[ordered.length - 1];
 
   const width = 560;
   const height = 190;
@@ -127,35 +132,74 @@ function ScoreTrendChart({ reviews }: { reviews: Review[] }) {
           />
         )}
 
-        {points.map((p) => (
-          <g key={p.review.id}>
-            <circle
-              cx={p.x}
-              cy={p.y}
-              r="4.5"
-              fill="#ffffff"
-              stroke="#0f766e"
-              strokeWidth="2.25"
-            />
-            <text
-              x={p.x}
-              y={p.y - 11}
-              textAnchor="middle"
-              className="fill-stone-900 text-[11px] font-semibold tabular-nums"
+        {points.map((p) => {
+          const isActive = activePoint?.id === p.review.id;
+          return (
+            <g
+              key={p.review.id}
+              onMouseEnter={() => setHoveredMonth(p.review.review_month)}
+              onClick={() => setHoveredMonth(p.review.review_month)}
+              className="cursor-pointer"
             >
-              {p.review.overall_score.toFixed(1)}
-            </text>
-            <text
-              x={p.x}
-              y={height - 10}
-              textAnchor="middle"
-              className="fill-stone-500 text-[11px]"
-            >
-              {formatMonthLabel(p.review.review_month)}
-            </text>
-          </g>
-        ))}
+              <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={isActive ? "5.5" : "4.5"}
+                fill={isActive ? "#0f766e" : "#ffffff"}
+                stroke="#0f766e"
+                strokeWidth="2.25"
+              />
+              <text
+                x={p.x}
+                y={p.y - 11}
+                textAnchor="middle"
+                className="fill-stone-900 text-[11px] font-semibold tabular-nums"
+              >
+                {p.review.overall_score.toFixed(1)}
+              </text>
+              <text
+                x={p.x}
+                y={height - 10}
+                textAnchor="middle"
+                className={`text-[11px] ${
+                  isActive ? "fill-stone-900 font-semibold" : "fill-stone-500"
+                }`}
+              >
+                {formatMonthLabel(p.review.review_month)}
+              </text>
+            </g>
+          );
+        })}
       </svg>
+
+      {activePoint && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 text-xs text-stone-500">
+          <span className="font-medium text-stone-700">
+            {formatMonthLabel(activePoint.review_month)} breakdown:
+          </span>
+          <div className="flex flex-wrap items-center gap-3 tabular-nums">
+            <span>
+              Output{" "}
+              <strong className="text-stone-900">
+                {activePoint.output_quality}/5
+              </strong>
+            </span>
+            <span>
+              Attendance{" "}
+              <strong className="text-stone-900">
+                {activePoint.attendance}/5
+              </strong>
+            </span>
+            <span>
+              Teamwork{" "}
+              <strong className="text-stone-900">
+                {activePoint.teamwork}/5
+              </strong>
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -136,6 +136,44 @@ function buildHeuristicHrAnswer(
     };
   }
 
+  if (lower.includes("department")) {
+    const byDept = new Map<string, Review[]>();
+    for (const r of monthReviews) {
+      const emp = employees.find((e) => e.id === r.employee_id);
+      if (!emp) continue;
+      const list = byDept.get(emp.department) ?? [];
+      list.push(r);
+      byDept.set(emp.department, list);
+    }
+
+    const summaryParts = Array.from(byDept.entries())
+      .map(([dept, list]) => {
+        const avgOverall = (
+          list.reduce((s, r) => s + r.overall_score, 0) / list.length
+        ).toFixed(2);
+        return { dept, count: list.length, avgOverall: Number(avgOverall) };
+      })
+      .sort((a, b) => b.avgOverall - a.avgOverall);
+
+    return {
+      source: "heuristic",
+      answer:
+        summaryParts.length === 0
+          ? `No reviews recorded yet for ${formatMonthLabel(activeMonth)}.`
+          : `Department averages for ${formatMonthLabel(activeMonth)}: ${summaryParts
+              .map(
+                (d) =>
+                  `${d.dept}: ${d.avgOverall.toFixed(2)}/5 (${d.count} reviewed)`
+              )
+              .join("; ")}.`,
+      matched_employees: [],
+      follow_up_suggestions: [
+        "Who hasn't been reviewed this month?",
+        "Who needs coaching or has scores below 3.0?",
+      ],
+    };
+  }
+
   // Default overview answer
   const avg =
     monthReviews.length > 0
@@ -221,6 +259,42 @@ export async function POST(request: NextRequest) {
       .filter((e) => !e.reviewed_in_active_month)
       .map((e) => e.name);
 
+    const deptMap = new Map<
+      string,
+      { overall: number[]; output: number[]; attendance: number[]; teamwork: number[] }
+    >();
+    for (const emp of employees) {
+      const rev = reviews.find(
+        (r) => r.employee_id === emp.id && r.review_month === activeMonth
+      );
+      if (!rev) continue;
+      const entry = deptMap.get(emp.department) ?? {
+        overall: [],
+        output: [],
+        attendance: [],
+        teamwork: [],
+      };
+      entry.overall.push(rev.overall_score);
+      entry.output.push(rev.output_quality);
+      entry.attendance.push(rev.attendance);
+      entry.teamwork.push(rev.teamwork);
+      deptMap.set(emp.department, entry);
+    }
+
+    const avgArr = (arr: number[]) =>
+      Number((arr.reduce((s, n) => s + n, 0) / arr.length).toFixed(2));
+
+    const departmentAverages = Array.from(deptMap.entries()).map(
+      ([department, vals]) => ({
+        department,
+        reviewed_count: vals.overall.length,
+        avg_overall: avgArr(vals.overall),
+        avg_output_quality: avgArr(vals.output),
+        avg_attendance: avgArr(vals.attendance),
+        avg_teamwork: avgArr(vals.teamwork),
+      })
+    );
+
     const systemInstruction = `You are an HR & People Analytics Assistant for Crystal Group's 20-person team.
 Answer the manager's question accurately using ONLY the provided precomputed summary and employee review records. Do not invent names, scores, or dates, and always use the exact precomputed counts.
 Notice active_month is "${activeMonth}" (${formatMonthLabel(activeMonth)}).
@@ -247,6 +321,7 @@ Return valid JSON matching this exact shape:
           reviewed_count: reviewedNames.length,
           unreviewed_count: unreviewedNames.length,
           unreviewed_names: unreviewedNames,
+          department_averages: departmentAverages,
         },
         employees: structuredTeamSnapshot,
       },

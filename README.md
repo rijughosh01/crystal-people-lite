@@ -2,6 +2,9 @@
 
 A lightweight monthly performance check-in portal built for **Crystal Group's 20-employee team**, using **Next.js (App Router)**, **Tailwind CSS**, **Supabase**, and **Google Gemini API**.
 
+- **Live Hosted App:** https://crystal-people-lite-phi.vercel.app/
+- **GitHub Repository:** https://github.com/rijughosh01/crystal-people-lite
+
 ---
 
 ## Key Capabilities
@@ -82,7 +85,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ### 5. Deploy to Vercel
 1. Push `crystal-people-lite` to a GitHub repository.
 2. Import the repository in [Vercel](https://vercel.com).
-3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `GEMINI_API_KEY` under **Project Settings -> Environment Variables**.
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `GEMINI_API_KEY`, and `GEMINI_MODEL` under **Project Settings -> Environment Variables**.
 4. Deploy.
 
 ---
